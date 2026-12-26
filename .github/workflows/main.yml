@@ -20,19 +20,26 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Accept Android Licenses & Install SDK
-        run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: '8.7'
+          # تثبيت المنصات وأدوات البناء المطلوبة
+          packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew || true
+
+      - name: Generate Gradle Wrapper if missing
+        run: |
+          if [ ! -f "gradlew" ]; then
+            echo "gradlew not found, generating wrapper..."
+            gradle wrapper --gradle-version 8.7
+            chmod +x ./gradlew
+          fi
+        # هذه الخطوة تعمل فقط إذا لم يكن gradlew موجوداً
+        # لكنها تتطلب وجود Gradle مثبتاً مسبقاً، لذا سنستخدم الإصدار المدمج
+        if: hashFiles('gradlew') == ''
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
