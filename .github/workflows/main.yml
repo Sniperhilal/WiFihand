@@ -22,7 +22,7 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           # تثبيت المنصات وأدوات البناء المطلوبة
-          packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew || true
